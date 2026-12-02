@@ -1,8 +1,10 @@
 import { Router, Request, Response } from 'express';
+import { temporalClient } from '../temporal/client';
+import hotelOffersWorkflow from '../workflows';
 
 const router = Router();
 
-router.get('/api/hotels', (req: Request, res: Response) => {
+router.get('/api/hotels', async (req: Request, res: Response) => {
   try {
     const city = typeof req.query.city === 'string' ? req.query.city.trim().toLowerCase() : '';
     if (!city) {
@@ -32,14 +34,18 @@ router.get('/api/hotels', (req: Request, res: Response) => {
       return;
     }
 
-    //mock hotels
-    const hotels = [
-      { name: 'Holtin', price: 5000, supplier: 'Supplier A', commissionPct: 10 },
-      { name: 'Radison', price: 5800, supplier: 'Supplier B', commissionPct: 10 },
-      { name: 'Connaught Suites', price: 6100, supplier: 'Supplier B', commissionPct: 9 },
-    ];
-
-    res.json(hotels);
+    try {
+      const hotels = await temporalClient.workflow.execute(hotelOffersWorkflow, {
+        taskQueue: 'hotel-offers',
+        workflowId: `hotels-${city}-${Date.now()}`,
+        workflowExecutionTimeout: '1 minute',
+        args: [{ city }],
+      });
+      res.json(hotels);
+    } catch (error) {
+      console.error('Workflow failed:', error);
+      res.status(502).json({ error: 'Failed to fetch hotel offers from suppliers' });
+    }
 
   } catch (error) {
     console.error("Server error:", error);
