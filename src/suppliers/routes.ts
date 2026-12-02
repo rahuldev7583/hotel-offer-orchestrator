@@ -10,8 +10,13 @@ router.get("/api/supplierA/hotels", (req, res) => {
 
     res.json(filteredHotels);
 
-  } catch {
-    res.status(500).json(({ message: "supplierA server error" }))
+  } catch (error) {
+    console.error("supplierA server error:", error);
+
+    res.status(500).json({
+      message: "Internal server error",
+    });
+
   }
 });
 
@@ -22,8 +27,12 @@ router.get("/api/supplierB/hotels", (req, res) => {
 
     res.json(filteredHotels);
 
-  } catch {
-    res.status(500).json(({ message: "supplierB server error" }))
+  } catch (error) {
+    console.error("supplierB server error:", error);
+
+    res.status(500).json({
+      message: "Internal server error",
+    });
   }
 });
 
