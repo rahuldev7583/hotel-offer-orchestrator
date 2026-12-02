@@ -1,0 +1,30 @@
+import { Router } from 'express';
+import { supplierAHotels, supplierBHotels } from './data';
+
+const router = Router();
+
+router.get("/api/supplierA/hotels", (req, res) => {
+  try {
+    const city = typeof req.query.city === 'string' ? req.query.city.toLowerCase() : undefined;
+    const filteredHotels = city ? supplierAHotels.filter((h) => h.city === city) : supplierAHotels;
+
+    res.json(filteredHotels);
+
+  } catch {
+    res.status(500).json(({ message: "supplierA server error" }))
+  }
+});
+
+router.get("/api/supplierB/hotels", (req, res) => {
+  try {
+    const city = typeof req.query.city === 'string' ? req.query.city.toLowerCase() : undefined;
+    const filteredHotels = city ? supplierBHotels.filter((h) => h.city === city) : supplierBHotels;
+
+    res.json(filteredHotels);
+
+  } catch {
+    res.status(500).json(({ message: "supplierB server error" }))
+  }
+});
+
+export default router;
