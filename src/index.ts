@@ -1,14 +1,12 @@
 import express from 'express';
 import { config } from './config';
+import healthRouter from './health/routes';
 import hotelRouter from './hotels/routes';
 import supplierRouter from './suppliers/routes';
 
 const app = express();
 
-app.get('/api/health', (req, res) => {
-  res.json({ message: "Server is running" });
-});
-
+app.use(healthRouter);
 app.use(supplierRouter);
 app.use(hotelRouter);
 

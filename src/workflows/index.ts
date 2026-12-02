@@ -1,4 +1,4 @@
-import { proxyActivities } from '@temporalio/workflow';
+import { log, proxyActivities } from '@temporalio/workflow';
 import type * as activities from '../activities';
 import type { HotelOffer } from '../types/hotel';
 
@@ -18,7 +18,17 @@ interface HotelOffersInput {
 }
 
 const hotelOffersWorkflow = async ({ city, minPrice, maxPrice }: HotelOffersInput): Promise<HotelOffer[]> => {
-  const [supplierA, supplierB] = await Promise.all([fetchSupplierA(city), fetchSupplierB(city)]);
+  const [resultA, resultB] = await Promise.allSettled([fetchSupplierA(city), fetchSupplierB(city)]);
+
+  // Fail only if both suppliers failed; otherwise continue with the one that responded
+  if (resultA.status === 'rejected' && resultB.status === 'rejected') {
+    throw resultA.reason;
+  }
+  if (resultA.status === 'rejected') log.warn('Supplier A failed, continuing with Supplier B only');
+  if (resultB.status === 'rejected') log.warn('Supplier B failed, continuing with Supplier A only');
+
+  const supplierA = resultA.status === 'fulfilled' ? resultA.value : [];
+  const supplierB = resultB.status === 'fulfilled' ? resultB.value : [];
   const hotels = await dedupeBestOffers(supplierA, supplierB);
 
   if (hotels.length > 0) {
