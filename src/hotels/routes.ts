@@ -39,7 +39,7 @@ router.get('/api/hotels', async (req: Request, res: Response) => {
         taskQueue: 'hotel-offers',
         workflowId: `hotels-${city}-${Date.now()}`,
         workflowExecutionTimeout: '1 minute',
-        args: [{ city }],
+        args: [{ city, minPrice, maxPrice }],
       });
       res.json(hotels);
     } catch (error) {
