@@ -1,0 +1,32 @@
+services:
+  temporal:
+    image: temporalio/temporal:latest
+    command:
+      - server
+      - start-dev
+      - --ip
+      - 0.0.0.0
+      - --port
+      - "7233"
+      - --ui-port
+      - "8080"
+      - --db-filename
+      - /data/temporal.db
+    ports:
+      - "7233:7233"
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - temporal
+        - operator
+        - cluster
+        - health
+        - --address
+        - localhost:7233
+      interval: 5s
+      timeout: 5s
+      retries: 10

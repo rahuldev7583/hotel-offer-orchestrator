@@ -6,3 +6,9 @@ export interface Hotel {
   commissionPct: number;
 }
 
+export interface HotelOffer {
+  name: string;
+  price: number;
+  supplier: string;
+  commissionPct: number;
+}
