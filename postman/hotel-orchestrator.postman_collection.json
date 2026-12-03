@@ -495,10 +495,10 @@
       ]
     },
     {
-      "name": "Failure simulation (optional)",
+      "name": "Failure simulation (optional, requires env variable)",
       "item": [
         {
-          "name": "Supplier A down",
+          "name": "Supplier A down (requires SUPPLIER_A_DOWN=true)",
           "event": [
             {
               "listen": "test",
@@ -534,11 +534,11 @@
                 }
               ]
             },
-            "description": "Setup: run `SUPPLIER_A_DOWN=true docker compose up -d`, wait until the stack is healthy, then run this request.\n\nReset: unset the flag and run `docker compose up -d` again."
+            "description": "Required env variable: `SUPPLIER_A_DOWN=true`\n\nSetup: set it in the shell or in a .env file, e.g. `SUPPLIER_A_DOWN=true docker compose up -d`, wait until the stack is healthy, then run this request.\n\nReset: unset the variable and run `docker compose up -d` again."
           }
         },
         {
-          "name": "Supplier B down",
+          "name": "Supplier B down (requires SUPPLIER_B_DOWN=true)",
           "event": [
             {
               "listen": "test",
@@ -574,11 +574,11 @@
                 }
               ]
             },
-            "description": "Setup: run `SUPPLIER_B_DOWN=true docker compose up -d`, wait until the stack is healthy, then run this request.\n\nReset: unset the flag and run `docker compose up -d` again."
+            "description": "Required env variable: `SUPPLIER_B_DOWN=true`\n\nSetup: set it in the shell or in a .env file, e.g. `SUPPLIER_B_DOWN=true docker compose up -d`, wait until the stack is healthy, then run this request.\n\nReset: unset the variable and run `docker compose up -d` again."
           }
         }
       ],
-      "description": "These requests only pass while the matching supplier flag is set. Each request's description has the setup. After testing, unset the flag and run `docker compose up -d` to reset."
+      "description": "Optional. These requests only pass while the matching env variable is set on the stack. Set it in the shell or in a .env file, e.g. `SUPPLIER_A_DOWN=true docker compose up -d`, wait until healthy, then run the request. Run the requests one at a time, since each expects a different flag. Reset: unset the variable and run `docker compose up -d` again."
     }
   ]
 }
