@@ -1,6 +1,8 @@
 services:
   temporal:
     image: temporalio/temporal:latest
+
+    user: root
     command:
       - server
       - start-dev
@@ -13,10 +15,10 @@ services:
       - --db-filename
       - /data/temporal.db
     ports:
-      - "7233:7233"
-      - "8080:8080"
+      - "127.0.0.1:7233:7233"
+      - "127.0.0.1:8080:8080"
     volumes:
-      - ./data:/data
+      - temporal-data:/data
     restart: unless-stopped
     healthcheck:
       test:
@@ -30,3 +32,79 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6379:6379"
+    volumes:
+      - redis-data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: .
+    image: hotel-offer-orchestrator:latest
+    command: ["node", "dist/index.js"]
+
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "3000"
+      TEMPORAL_ADDRESS: temporal:7233
+      REDIS_URL: redis://redis:6379
+      SUPPLIER_BASE_URL: http://api:3000
+      SUPPLIER_A_DOWN: ${SUPPLIER_A_DOWN:-false}
+      SUPPLIER_B_DOWN: ${SUPPLIER_B_DOWN:-false}
+    ports:
+      - "3000:3000"
+    depends_on:
+      temporal:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://localhost:3000/health').then(() => process.exit(0), () => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  worker:
+    image: hotel-offer-orchestrator:latest
+    command: ["node", "dist/worker/index.js"]
+
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "3000"
+      TEMPORAL_ADDRESS: temporal:7233
+      REDIS_URL: redis://redis:6379
+      SUPPLIER_BASE_URL: http://api:3000
+      SUPPLIER_A_DOWN: ${SUPPLIER_A_DOWN:-false}
+      SUPPLIER_B_DOWN: ${SUPPLIER_B_DOWN:-false}
+    depends_on:
+      temporal:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  temporal-data:
+  redis-data:
