@@ -2,6 +2,15 @@
 
 A Node.js + TypeScript service that aggregates hotel offers from two mock suppliers (Supplier A and Supplier B). A request to `GET /api/hotels` starts a Temporal workflow that calls both suppliers in parallel, dedupes hotels by name (the cheaper price wins), saves the result to Redis, and returns the list read back from Redis. Price filtering (`minPrice` / `maxPrice`) is done inside Redis. The mock supplier endpoints live in the same service.
 
+## Live Demo
+
+- **Base URL:** https://hotel-offer-orchestrator.iamrahul.dev
+- **Health Check:** https://hotel-offer-orchestrator.iamrahul.dev/api/health
+- **Get Hotel Offers:** https://hotel-offer-orchestrator.iamrahul.dev/api/hotels?city=delhi
+- **Price Filtering:** https://hotel-offer-orchestrator.iamrahul.dev/api/hotels?city=delhi&minPrice=5000&maxPrice=6000
+
+The application is deployed on AWS EC2 using Docker Compose, with Cloudflare DNS and Nginx reverse proxy.
+
 ## Quick start
 
 Prerequisites: Docker and Docker Compose. Nothing else.
